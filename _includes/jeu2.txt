@@ -1,0 +1,41 @@
+e sur la flèche du bas pour entrer.':'Touche-le pour entrer.',4.5)}
+      if(k==='nid'){entre(+a,b);break}
+      if(k==='rage')tip('Il est en colère !','Il attaque plus vite. Tiens bon !',2.5);
+      if(k==='planque'&&!conseilP){conseilP=1;tip('Pas de planque !','Reste au même endroit et le boss te vise.',2.5)}
+      if(k==='arena')tip(BOSS[LEVELS[s.n].boss]+' !',{zourit:'Il vise ! Bouge sans arrêt. Garde « Grain » appuyé : boule de feu !',endormi:'Invisible, puis il se tourne vers toi et tire la langue : saute !',papangue:'Il plonge là où tu es : change de hauteur !',krab:'Il lance des roches sur toi. Aucun coin n’est sûr !'}[LEVELS[s.n].boss],3.5);
+      if(k==='power')tip(...{plume:['Plume de paille-en-queue','Double saut pendant 30 secondes : rappuie sur Saut en l’air.'],vani:['Fleur de vanille','Un bouclier qui te protège d’un coup.'],piment:['Ça pique !','8 boules de feu, une à chaque appui sur Piment.'],aimant:['Aimant à letchis','Pendant 30 secondes, ils viennent tout seuls.']}[a],4);
+      if(k==='sign'){const p=PLACES[a];tip(p[0],p[1]);if(!places.includes(+a)){places.push(+a);places.sort((q,w)=>q-w);save('buse2-places',places)}}}
+    $('z').classList.toggle('hot',s.ch>=CH1||s.pim>0);if(tipT>0&&(tipT-=dt)<=0)$('tip').hidden=true;$('am').textContent=s.pim||s.am;
+    if(s.gr&&air&&s.mode==='play'){const f=Math.min(1,Math.max(0,lastV)/480);sq=-.34*f;if(f>.4&&s.kind==='walk')for(const q of [-1,1])for(let i=0;i<3;i++)bits.push({x:s.x+q*6,y:s.y-2,u:q*(40+i*34),v:-40-i*20,l:.35,r:5,c:'#ffffffb0'})}air=!s.gr;
+    if(s.ev.length){s.ev=[];hud()}
+    if(s.mode==='sors')sors();
+    if(s.mode!=='play'){if((wait+=dt)>1.2){wait=0;finish()}}else wait=0;
+  }
+  bits=bits.filter(b=>(b.l-=dt)>0);for(const b of bits){b.x+=b.u*dt;b.y+=b.v*dt;b.v+=800*dt}
+  sq*=Math.exp(-dt*13);shake=Math.max(0,shake-dt*26);for(const f of fx){f.y-=46*dt;f.l-=dt}fx=fx.filter(f=>f.l>0);noir=Math.max(0,noir-dt*3.2);if(ui==='play')titre=Math.max(0,titre-dt);
+  draw(now/1000);requestAnimationFrame(frame);
+}
+const press=(k,on)=>{if(k==='j'&&on&&!key.j)key.jp=true;key[k]=on;$(k).classList.toggle('on',on)};
+for(const k of ['j','k','z']){const b=$(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>press(k,false))}
+{const d=$('dir'),mv=e=>{const q=d.getBoundingClientRect(),left=e.clientX<q.left+q.width/2,bas=e.clientY>q.top+90+(key.l||key.r?16:key.d?-12:0);press('d',bas);press('l',!bas&&left);press('r',!bas&&!left)};
+ d.addEventListener('pointerdown',e=>{e.preventDefault();d.setPointerCapture(e.pointerId);mv(e)});d.addEventListener('pointermove',e=>{if(d.hasPointerCapture(e.pointerId))mv(e)});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(n,()=>{for(const k of 'lrd')press(k,false)})}
+const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',ArrowDown:'d',KeyS:'d',Space:'j',KeyW:'j',KeyX:'k',KeyB:'k',KeyC:'z'};
+addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP')return pause();const k=MAP[e.code];if(k&&ui==='play'){e.preventDefault();if(!e.repeat)press(k,true)}});
+addEventListener('keyup',e=>{const k=MAP[e.code];if(k)press(k,false)});
+addEventListener('contextmenu',e=>e.preventDefault());
+$('go').onclick=()=>{if(!paused&&!load('buse4-vu',false)&&sel===0){save('buse4-vu',true);return film('intro')}if(paused&&sel===(dehors||s).n){paused=false;ui='play';$('panel').hidden=true;['hp','fr','pause'].forEach(i=>$(i).hidden=false);$('sound').hidden=true;hud()}else play()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){sel=+b.dataset.n;if(sel!==(dehors||s).n){paused=false;dehors=null;s=fresh(sel);cam=0;$('go').textContent='Jouer'}picks()}};
+$('next').onclick=suite;
+$('pause').onclick=pause;
+$('retro').onclick=()=>{retro=!retro;save('buse3-retro',retro);modes()};
+$('shop').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=SHOP.find(v=>v[0]===b.dataset.b);bank-=q[2];bag[q[0]]=1;save('buse3-bank',bank);save('buse3-bag',bag);beep(880,1320,.12);boutik()};
+const lab=()=>$('sound').textContent=`Son : ${sound?'oui':'non'}`;$('sound').onclick=()=>{sound=!sound;save('buse-sound',sound);lab();beep(500,700,.1)};lab();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const ro=new ResizeObserver(size);ro.observe(cv);size();s=fresh(sel);
+$('keys').hidden=!matchMedia('(hover:hover) and (pointer:fine)').matches;picks();book();
+requestAnimationFrame(t=>{prev=t;frame(t)});
+}
+</script>
+</body>
+</html>
