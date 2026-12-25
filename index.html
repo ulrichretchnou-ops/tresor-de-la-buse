@@ -45,7 +45,7 @@ header button{margin-left:auto;background:var(--paper);border-radius:12px;paddin
 #pad>*{pointer-events:auto;touch-action:none}
 #dir{display:grid;grid-template:88px 58px/1fr 1fr;gap:3px;width:154px;border-radius:26px;background:#17203c;overflow:hidden}
 #dir i{display:grid;place-items:center;background:#2c3966}#d{grid-column:1/3}
-#dir i.on{background:#4a5c9c}
+#dir i.on{background:#4a5c9c}#u{display:none!important;grid-column:1/3}#dir.vol{grid-template:50px 50px 50px/1fr 1fr}#dir.vol #u{display:grid!important}
 #pad svg{width:34px;fill:var(--paper)}
 #act{display:flex;gap:10px;align-items:center}
 #act button{border-radius:50%;color:#fff;font:400 20px "Lilita One",Impact,sans-serif;box-shadow:0 6px 0 #0d1328}
@@ -60,7 +60,7 @@ header button{margin-left:auto;background:var(--paper);border-radius:12px;paddin
 @media (hover:hover) and (pointer:fine) and (min-width:901px){#pad{display:none}}
 </style>
 <div id="pad">
-  <div id="dir"><i id="l"><svg viewBox="0 0 20 20"><path d="M15 2v16L3 10z"/></svg></i><i id="r"><svg viewBox="0 0 20 20"><path d="M5 2v16l12-8z"/></svg></i><i id="d"><svg viewBox="0 0 20 20"><path d="M2 5h16l-8 12z"/></svg></i></div>
+  <div id="dir"><i id="u"><svg viewBox="0 0 20 20"><path d="M2 15h16L10 3z"/></svg></i><i id="l"><svg viewBox="0 0 20 20"><path d="M15 2v16L3 10z"/></svg></i><i id="r"><svg viewBox="0 0 20 20"><path d="M5 2v16l12-8z"/></svg></i><i id="d"><svg viewBox="0 0 20 20"><path d="M2 5h16l-8 12z"/></svg></i></div>
   <div id="act"><div id="two"><button id="z" tabindex="-1">Grain<b id="am">0</b></button><button id="k" tabindex="-1">Bec</button></div><button id="j" tabindex="-1">Saut</button></div>
 </div>
 <style>
@@ -353,13 +353,14 @@ function step(s,i,d){
   if(s.pluie&&(s.drop+=d)>.42){s.drop=0;const n=s.pluie--;lache(s,(2.5+n*7%9)*T,T*1.6)}
   const free=s.kind!=='walk',run=s.kind==='swim'?145:s.kind==='fly'?190:s.moto?290:RUN;
   for(const k of ['inv','kn','peck','cool','dbl','res','aim'])s[k]=Math.max(0,s[k]-d);
-  s.idle=i.l||i.r||i.j||i.k||i.z||i.d?0:s.idle+d;
+  s.idle=i.l||i.r||i.j||i.u||i.k||i.z||i.d?0:s.idle+d;
   s.coy=s.gr?.09:s.coy-d;s.buf=i.jp?.12:s.buf-d;if(s.gr)s.air=true;
   if(s.moto){i={...i,l:false,r:true,k:false,d:false};s.idle=0}
   const w=s.kn?-s.dir*.8:(i.r?1:0)-(i.l?1:0);
   if(!s.kn&&w)s.dir=w;
   s.vx+=Math.max(-1500*d,Math.min(1500*d,w*run-s.vx));
-  if(free){s.vy+=(i.j?-900:i.d?1300:620)*d;s.vy=Math.max(-175,Math.min(i.d?210:125,s.vy));s.fly=true}
+  if(s.kind==='fly'){const v=i.j||i.u?-190:i.d?200:0;s.vy+=Math.max(-1300*d,Math.min(1300*d,v-s.vy));s.fly=true}
+  else if(free){s.vy+=(i.j||i.u?-900:i.d?1300:620)*d;s.vy=Math.max(-175,Math.min(i.d?210:125,s.vy));s.fly=true}
   else{
     if(s.buf>0&&s.coy>0){s.vy=-JUMP;s.buf=s.coy=0;s.gr=false;s.ev.push('jump')}
     else if(i.jp&&!s.gr&&s.dbl>0&&s.air){s.air=false;s.buf=0;s.vy=-JUMP*.92;s.ev.push('jump');s.ev.push('puff:'+s.x+':'+s.y)}
@@ -475,7 +476,7 @@ if(open===null){const o=load('buse2-open',[1,1,3,5][load('buse-open',1)]);open=o
 if(!pieces){const o=load('buse-pieces',[0,0,0]);pieces=load('buse2-pieces',[o[0],0,o[1],0,o[2]]);pieces.splice(3,0,0)} // parties plus anciennes
 let sound=load('buse-sound',true);
 let s=fresh(0),sel=Math.min(5,open-1),ui='menu',scale=1,VW=400,VH=400,cam=0,camY=0,side=0,bits=[],audio;
-const key={l:false,r:false,j:false,k:false,z:false,jp:false};
+const key={u:false,l:false,r:false,j:false,k:false,z:false,jp:false};
 const TH=[
  {sky:['#4cc3e6','#a6ecec','#fdf3c8'],sun:'#fffbe0',far:'#7fc6c9',mid:'#3f9fa8',near:'#2a8a78',top:'#ffe3a0',body:'#e3b063',dark:'#c48d45',liq:'#1fb5c9',foam:'#d8fbf4'},
  {sky:['#8fd3c1','#d5efc4','#f6f7cf'],sun:'#fdfde6',far:'#8fc4a4',mid:'#4f9a72',near:'#2b7050',top:'#6cc24a',body:'#7b5236',dark:'#5e3c28',liq:'#2b8fae',foam:'#c9f2f5'},
@@ -925,13 +926,13 @@ function picks(){boutik();modes();
 }
 // ----- nids secrets : on met le niveau de côté, on joue la salle, puis on revient au même endroit -----
 const GARDE=['hp','max','fr','am','shield','dbl','pim','aim'],SALLE=[['Pluie de letchis !','Attrape tout ce que tu peux avant la fin du temps.'],['La grimpette','Un cœur t’attend tout en haut : casse la caisse rose.'],['Un seul œuf !','Plume : double saut. Piment : 8 boules de feu. Aimant : les letchis viennent à toi. Choisis !'],['Letchi géant !','Garde Bec appuyé et tape jusqu’à ce qu’il éclate !']];
-function boutons(){const c=s.kind==='fly';$('j').textContent=c?'Monte':'Saut';$('k').textContent=c?'Hélice':'Bec'}
+function boutons(){const c=s.kind==='fly',v=s.kind!=='walk';if($('dir').classList.toggle('vol',v)!==v||!v)press('u',false);$('j').textContent=c?'Monte':'Saut';$('k').textContent=c?'Hélice':'Bec'}
 function passe(q){s=q;s.ch=0;s.vx=0;s.inv=1.5;s.ev=[];cam=Math.max(0,s.x-VW*.4);noir=calme?0:1;bits=[];fx=[];titre=0;acc=0;boutons();hud()}
 function entre(id,x0){const c=s.n+':'+x0;if(!nids.includes(c)){nids.push(c);save('buse5-nids',nids)}const q=fresh(7+id);for(const k of GARDE)q[k]=s[k];s.ev=[];dehors=s;passe(q);s.inv=0;SND.power();tip(...SALLE[id],4)}
 function sors(){const q=dehors;for(const k of GARDE)q[k]=s[k];dehors=null;passe(q);SND.check();tip('Nid secret trouvé !',`${nids.length} sur ${NIDS}. Des plumes blanches par terre ? Un nid n’est pas loin.`,3)}
 function play(){dehors=null;const again=s.mode==='dead'&&s.n===sel;s=fresh(sel,again?s:null);s.hp=s.max=retro?1:HEARTS;
   if(bag.coeur)s.hp=++s.max;if(bag.plume)s.dbl=60;if(bag.vanille)s.shield=true;if(bag.grains)s.am+=15;bag={};save('buse3-bag',bag);cam=Math.max(0,s.x-VW*.4);titre=again?0:1.7;noir=calme?0:1;stop=shake=sq=0;fx=[];air=false;bits=[];ui='play';paused=false;$('panel').hidden=true;['hp','fr','pause'].forEach(i=>$(i).hidden=false);$('sound').hidden=true;hud();$('go').blur();
-  boutons();if(s.n===6&&!again)tip('Le vrai trésor','Le tamarin pousse jusqu’aux étoiles. Si tu tombes de haut, tu repars de la dernière marmite, sans perdre de cœur.',5);if(s.kind==='fly'){SND.moto();if(!again)tip('Contact !','Un dodo, ça ne vole pas. Alors Ti Dodo a sorti son petit avion ! Garde Monte appuyé pour grimper, Hélice pour foncer dans les ennemis.',6)}}
+  boutons();if(s.n===6&&!again)tip('Le vrai trésor','Le tamarin pousse jusqu’aux étoiles. Si tu tombes de haut, tu repars de la dernière marmite, sans perdre de cœur.',5);if(s.kind==='fly'){SND.moto();if(!again)tip('Contact !','Un dodo, ça ne vole pas. Alors Ti Dodo a sorti son petit avion ! Flèches haut et bas pour monter et descendre : si tu lâches, il reste à sa hauteur. Hélice pour foncer dans les ennemis.',6)}}
 let conseilP=0,paused=false,wait=0,tipT=0,stop=0,shake=0,sq=0,fx=[],air=false,lastV=0,titre=0,noir=0;
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const vib=v=>{try{navigator.vibrate?.(v)}catch{}};
@@ -1027,9 +1028,11 @@ function frame(now){
 }
 const press=(k,on)=>{if(k==='j'&&on&&!key.j)key.jp=true;key[k]=on;$(k).classList.toggle('on',on)};
 for(const k of ['j','k','z']){const b=$(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>press(k,false))}
-{const d=$('dir'),mv=e=>{const q=d.getBoundingClientRect(),left=e.clientX<q.left+q.width/2,bas=e.clientY>q.top+90+(key.l||key.r?16:key.d?-12:0);press('d',bas);press('l',!bas&&left);press('r',!bas&&!left)};
+{const d=$('dir'),mv=e=>{const q=d.getBoundingClientRect();
+  if(d.classList.contains('vol')){const x=e.clientX-q.left-q.width/2,y=e.clientY-q.top-q.height/2,m=Math.max(14,Math.hypot(x,y)*.4);press('l',x<-m);press('r',x>m);press('u',y<-m);press('d',y>m);return} // croix à 8 directions
+  const left=e.clientX<q.left+q.width/2,bas=e.clientY>q.top+90+(key.l||key.r?16:key.d?-12:0);press('d',bas);press('l',!bas&&left);press('r',!bas&&!left)};
  d.addEventListener('pointerdown',e=>{e.preventDefault();d.setPointerCapture(e.pointerId);mv(e)});d.addEventListener('pointermove',e=>{if(d.hasPointerCapture(e.pointerId))mv(e)});
- for(const n of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(n,()=>{for(const k of 'lrd')press(k,false)})}
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(n,()=>{for(const k of 'lrdu')press(k,false)})}
 const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',ArrowDown:'d',KeyS:'d',Space:'j',KeyW:'j',KeyX:'k',KeyB:'k',KeyC:'z'};
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP')return pause();const k=MAP[e.code];if(k&&ui==='play'){e.preventDefault();if(!e.repeat)press(k,true)}});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)press(k,false)});
