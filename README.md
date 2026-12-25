@@ -1,2 +1,3 @@
-# tresor-de-la-buse
-Le trésor de La Buse : jeu de plateforme à La Réunion
+# Le trésor de La Buse
+
+Jeu de plateforme à La Réunion, avec Ti Dodo.
