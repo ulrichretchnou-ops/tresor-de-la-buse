@@ -15,14 +15,14 @@
 <meta name="description" content="Jeu de plateforme : Ti Dodo cherche le trésor de La Buse à travers La Réunion.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--ink:#1d2a4d;--paper:#fff6df;--red:#e2374a;--pad:0px}
+:root{color-scheme:light;--ink:#1d2a4d;--paper:#fff6df;--red:#e2374a;--pad:0px;--dw:146px;--dh:158px;--aw:192px;--ah:178px;--p:72px;--g:92px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#17203c;color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;font-weight:800;color:inherit;cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
-@media (orientation:portrait) and (max-width:900px){:root{--pad:172px}}
+@media (orientation:portrait) and (max-width:900px){:root{--pad:204px}}@media (orientation:portrait) and (min-width:600px) and (max-width:900px){:root{--pad:250px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -41,22 +41,27 @@ header button{margin-left:auto;background:var(--paper);border-radius:12px;paddin
   <button id="sound">Son : oui</button><button id="pause" hidden>Pause</button>
 </header>
 <style>
-#pad{position:fixed;inset:auto 0 0;height:172px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;pointer-events:none}
+#pad{position:fixed;inset:auto 0 0;height:204px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none}
 #pad>*{pointer-events:auto;touch-action:none}
-#dir{display:grid;grid-template:88px 58px/1fr 1fr;gap:3px;width:154px;border-radius:26px;background:#17203c;overflow:hidden}
+#dir{display:grid;grid-template:3fr 2fr/1fr 1fr;gap:3px;width:var(--dw);height:var(--dh);border-radius:26px;background:#17203c;overflow:hidden}
 #dir i{display:grid;place-items:center;background:#2c3966}#d{grid-column:1/3}
-#dir i.on{background:#4a5c9c}#u{display:none!important;grid-column:1/3}#dir.vol{grid-template:50px 50px 50px/1fr 1fr}#dir.vol #u{display:grid!important}
+#dir i.on{background:#4a5c9c}#u{display:none!important;grid-column:1/3}#dir.vol{grid-template:1fr 1fr 1fr/1fr 1fr}#dir.vol #u{display:grid!important}
 #pad svg{width:34px;fill:var(--paper)}
-#act{display:flex;gap:10px;align-items:center}
+#act{position:relative;width:var(--aw);height:var(--ah);pointer-events:none!important}
 #act button{border-radius:50%;color:#fff;font:400 20px "Lilita One",Impact,sans-serif;box-shadow:0 6px 0 #0d1328}
-#act button{position:relative}#act button::after{content:'';position:absolute;inset:-9px;border-radius:50%}#j::after{inset:-14px -16px -24px -8px}
-@media (max-width:379px){#dir{width:130px}#pad{padding:0 12px}}
+#act button{position:absolute;padding:0;pointer-events:auto;touch-action:none}#act button::after{content:'';position:absolute;inset:-9px;border-radius:50%}#j::after{inset:-8px -16px -20px -8px}
+@media (max-width:379px){:root{--dw:134px;--aw:180px;--p:64px;--g:84px}#pad{padding:0 10px}}
+@media (min-width:600px) and (min-height:600px){:root{--dw:206px;--dh:204px;--aw:300px;--ah:222px;--p:94px;--g:120px}#pad{height:250px;padding:0 26px}}
+@media (max-height:599px) and (orientation:landscape){:root{--dw:160px;--dh:150px;--aw:250px;--ah:164px;--p:70px;--g:90px}}
 #pad .go{animation:go .5s ease-in-out infinite alternate}@keyframes go{to{box-shadow:0 0 0 9px #ffd23f}}#dir .go{animation-name:god}@keyframes god{to{background:#d9871a}}
 #act button.on{transform:translateY(4px);box-shadow:0 2px 0 #0d1328}
-#two{display:grid;gap:9px}#k,#z{width:70px;height:70px;padding:0}#k{font-size:19px!important}
-#k{background:#d9871a}#z{background:#a3243b;margin-left:-14px;font-size:17px!important;line-height:1.1}#z b{display:block;font-size:20px;font-weight:400}#z.no{opacity:.45}#z.hot{background:#ff5a2b;box-shadow:0 0 0 6px #ffb52e,0 6px 0 #0d1328}
-#j{width:92px;height:92px;background:var(--red);margin-top:26px}
-@media (orientation:landscape),(min-width:901px){#pad{height:164px;opacity:.7}}
+/* chaque bouton dans son coin, pour que les doigts ne se touchent pas */
+#two{display:contents}#k,#z{width:var(--p);height:var(--p)}#z{left:0;top:0}#k{left:0;bottom:0}#j{right:0;bottom:0}
+/* avion et plongée : la flèche du haut remplace Saut, Grain prend sa place en grand */
+#act.vol #j{display:none}#act.vol #z{left:auto;right:0;top:0;width:var(--g);height:var(--g)}#act.vol #k{left:26px}#k{font-size:19px!important}
+#k{background:#d9871a}#z{background:#a3243b;font-size:17px!important;line-height:1.1}#z b{display:block;font-size:20px;font-weight:400}#z.no{opacity:.45}#z.hot{background:#ff5a2b;box-shadow:0 0 0 6px #ffb52e,0 6px 0 #0d1328}
+#j{width:var(--g);height:var(--g);background:var(--red)}
+@media (orientation:landscape),(min-width:901px){#pad{opacity:.7}}@media (max-height:599px) and (orientation:landscape){#pad{height:178px}}
 @media (hover:hover) and (pointer:fine) and (min-width:901px){#pad{display:none}}
 </style>
 <div id="pad">
@@ -926,7 +931,7 @@ function picks(){boutik();modes();
 }
 // ----- nids secrets : on met le niveau de côté, on joue la salle, puis on revient au même endroit -----
 const GARDE=['hp','max','fr','am','shield','dbl','pim','aim'],SALLE=[['Pluie de letchis !','Attrape tout ce que tu peux avant la fin du temps.'],['La grimpette','Un cœur t’attend tout en haut : casse la caisse rose.'],['Un seul œuf !','Plume : double saut. Piment : 8 boules de feu. Aimant : les letchis viennent à toi. Choisis !'],['Letchi géant !','Garde Bec appuyé et tape jusqu’à ce qu’il éclate !']];
-function boutons(){const c=s.kind==='fly',v=s.kind!=='walk';if($('dir').classList.toggle('vol',v)!==v||!v)press('u',false);$('j').textContent=c?'Monte':'Saut';$('k').textContent=c?'Hélice':'Bec'}
+function boutons(){const c=s.kind==='fly',v=s.kind!=='walk';$('act').classList.toggle('vol',v);$('dir').classList.toggle('vol',v);press(v?'j':'u',false);$('j').textContent=c?'Monte':'Saut';$('k').textContent=c?'Hélice':'Bec'}
 function passe(q){s=q;s.ch=0;s.vx=0;s.inv=1.5;s.ev=[];cam=Math.max(0,s.x-VW*.4);noir=calme?0:1;bits=[];fx=[];titre=0;acc=0;boutons();hud()}
 function entre(id,x0){const c=s.n+':'+x0;if(!nids.includes(c)){nids.push(c);save('buse5-nids',nids)}const q=fresh(7+id);for(const k of GARDE)q[k]=s[k];s.ev=[];dehors=s;passe(q);s.inv=0;SND.power();tip(...SALLE[id],4)}
 function sors(){const q=dehors;for(const k of GARDE)q[k]=s[k];dehors=null;passe(q);SND.check();tip('Nid secret trouvé !',`${nids.length} sur ${NIDS}. Des plumes blanches par terre ? Un nid n’est pas loin.`,3)}
