@@ -463,6 +463,7 @@ function step(s,i,d){
   }
   if(s.chaud&&s.gr&&!s.sur&&s.x>s.chaud[0]&&s.x<s.chaud[1]){s.vy=-720;s.res=1.2;s.gr=false;s.pas++;s.fr=Math.max(0,s.fr-1);s.ev.push('chaud:'+s.x+':'+s.y)}
   if(!free&&s.y>s.H*T-12)return hurt(s,true);
+  if(s.up&&s.gr&&!s.dit6&&s.y<=17*T+2&&s.y>12*T&&!s.sur){s.dit6=true;s.ev.push('sommet')}
   if(s.up&&s.y>s.cy+9*T){s.x=s.cx;s.y=s.cy;s.vx=s.vy=0;s.inv=1;s.ev.push('puff:'+s.x+':'+s.y)} // tamarin : on repart du dernier ami, sans perdre de cœur
   const bx=s.x+s.dir*(s.kind==='fly'?42:24);
   if(s.peck>.12){let ok=false;for(const by of [s.y-20,s.y-7])if(!ok&&crack(s,Math.floor(bx/T),Math.floor(by/T)))ok=true;
@@ -927,6 +928,7 @@ function pixEnt(o,t){
   if(o.k==='lift'&&o.id.toit){if(o.id.toit!=='chien')return;const v=o.t!==undefined?Math.max(0,1-(s.time-o.t)*2.2):0,q=Math.sin(t*2.2)*.03;spr(v>.15?'chien1':'chien0',X,Y+42,false,1+v*.3,1+q+v*.25);for(let i=0;i<3;i++){const u=mod(t*.5+i/3,1),z=4+Math.round(u*6),a=X+40+u*18,c=Y-u*34;g8.globalAlpha=1-u;pt(a,c,z,2,'#fff');pt(a,c+z,z,2,'#fff');for(let j=1;j<z;j++)pt(a+z-1-j,c+j,2,1,'#fff')}g8.globalAlpha=1;return}
   if(o.k==='lift'){const q=o.id;
     if(q.langue){const l=q.d>0,x0=o.x0,a=Math.min(x0,x0+q.d*o.l);spr('endormi'+Math.floor(t*1.2)%3+(o.l>0?1:0),x0-q.d*44,Y+30,l,.6,.6);if(o.l>4){pt(a,Y-1,o.l,12,'#1a1a38');pt(a+1,Y,o.l-2,9,'#f4646a');pt(a+1,Y,o.l-2,3,'#ffa49a');pt(x0+q.d*o.l-8,Y-4,16,17,'#1a1a38');pt(x0+q.d*o.l-6,Y-2,12,13,'#ff8a9a')}return}
+    if(q.s&&s.n===6&&s.mode==='play'&&!(s.sur&&s.e[s.sur-1]===o)&&Y<s.y+20&&s.y-Y<250){const y=Y-(q.s==='krab'?62:44)+Math.round(Math.sin(t*6)*4);for(let i=0;i<10;i++)pt(X-12+i,y+i-1,24-i*2,3,'#1a1a38');for(let i=0;i<8;i++)pt(X-9+i,y+i,18-i*2,1,'#ffe884')}
     if(q.s)spr(q.s+(q.s==='krab'?f2:[0,1,2,1][Math.floor(t*9)%4]),X,Y+(q.s==='krab'?78:88),false,.56,.56);return spr('radeau',X,Y+19)}
   if(o.k==='bond'){const v=o.t!==undefined?Math.max(0,1-(s.time-o.t)*3):0;if(o.id&&o.id.s)return spr('zourit'+Math.floor(t*4)%3,X,Y+60,false,.55*(1+v*.2),.55*(1-v*.25));return spr(v>.05?'fleur1':'fleur0',X,Y+3+b*.3,false,1,1+v*.25)}
   if(o.k==='nid'){spr('plumeau',X-50,Y+2);spr('plumeau',X+47,Y+2,true);spr('nid',X,Y+4);if(Math.abs(s.x-X)<44&&!air&&s.kind!=='swim'){const y=Y-74+Math.round(Math.sin(t*6)*3);for(let i=0;i<8;i++){pt(X-9+i,y+i-1,20-i*2,2,'#1a1a38')}for(let i=0;i<6;i++)pt(X-6+i,y+i,14-i*2,1,'#ffe884')}return}
@@ -975,7 +977,7 @@ function pixDodo(t){
 function draw(t){
   x.setTransform(scale,0,0,scale,0,0);if(ui==='film')return cine(t);if(B)return dessineB(t);if(CO&&PX.ok)return dessineC(t);
   const goal=Math.max(-side,Math.min(s.W*T-VW+side,s.x-VW*(s.n===12?(s.dir>0?.22:.4):s.dir>0?.36:.5)));cam+=(goal-cam)*(ui==='play'?1-Math.exp(-cdt*5.7):1);
-  const gy=s.H===ROWS?ROWS*T-VH:Math.max(-40,Math.min(s.H*T-VH,s.y-VH*.42));camY=s.H===ROWS||ui!=='play'||Math.abs(gy-camY)>VH?gy:camY+(gy-camY)*(1-Math.exp(-cdt*7.7));
+  const gy=s.H===ROWS?ROWS*T-VH:Math.max(-40,Math.min(s.H*T-VH,s.y-VH*(s.up?.66:.42)));camY=s.H===ROWS||ui!=='play'||Math.abs(gy-camY)>VH?gy:camY+(gy-camY)*(1-Math.exp(-cdt*7.7));
   if(s.W*T<VW)cam=(s.W*T-VW)/2;
   const p8=pixel();if(p8)pixMonde(t);else scene(t);x.save();x.translate(-cam+(shake?Math.sin(t*91)*shake:0),-camY+(shake?Math.cos(t*77)*shake*.7:0));
   if(!p8){
@@ -1322,6 +1324,7 @@ function frame(now){
       if(k==='jetee')tip('Il est coincé au bout de la jetée !','Il descend de son mât pour te narguer : c’est le moment de tirer !',3.5)
       if(k==='panier'){SND.piece();beep(200,90,.25,'triangle',.14);shake=6;mot(s.x,s.y-72,'SPLOTCH !','#ffe27a');tip('La carte !… et le panier à poisson.','Pas grave. Ça lui va bien, ce chapeau de pirate.',3)}
       if(k==='toit'&&a==='tole'){beep(190,330,.16,'square',.05);sq=.25}
+      if(k==='sommet')tip('Presque en haut !','À gauche, saute sur le rondin du papangue : c’est un ami ! Puis saute à droite vers le coffre.',6)
       if(k==='atterrit'){boutons();SND.pop()}
       if(k==='bond'){sq=.4;beep(240,900,.2,'triangle',.1)}if(k==='nidvu'&&!appris.includes('nid')){appris.push('nid');save('buse4-appris',appris);tip('Un nid secret !',s.kind==='walk'?'Mets-toi devant et appuie sur la flèche du bas pour entrer.':'Touche-le pour entrer.',4.5)}
       if(k==='nid'){if(+a===4){const c=s.n+':'+b;if(!nids.includes(c)){nids.push(c);save('buse5-nids',nids)}s.ev=[];for(const k in key)press2(k);bazar();break}entre(+a,b);break}
