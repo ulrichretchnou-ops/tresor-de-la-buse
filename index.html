@@ -884,16 +884,14 @@ function pixMonde(t){
     else if(k==='^')tu(K.liq+Math.floor(t*6)%4,X,Y-2);else if(k==='=')tu(h===6?'branche':'planche',X,Y);else if(k==='s')tu(K.terre,X,Y);else if(k==='c')tu('caisse',X,Y);else if(k==='h')tu('caissec',X,Y);else if(k==='?')tu('surprise'+Math.floor(t*2.5)%2,X,Y)}
   for(const [p,n,X,Y] of D)if(p==='sol'&&vu(X)&&vy(Y))spr(nom(n,X),X,Y);
   for(const o of s.e)if(o.on&&vu(o.x,110)&&vy(o.y))pixEnt(o,t);
-  pixDodo(t);
+  fete(t);
   for(const b of s.sh){if(b.k==='fire'){const v=Math.sin(t*40)*.06;spr(b.p>2?'feu1':'feu0',b.x-(b.vx>0?6:-6),b.y+(b.p>2?23:15),b.vx<0,1+v,1-v)}else if(b.k==='roc'){spr('roche_feu',b.x,b.y+14,Math.floor(t*10)%2);for(let i=1;i<4;i++)pt(b.x-2+(i%2)*3-b.vx*.02*i,b.y-10-b.vy*.02*i,5-i,5-i,'#ff8a2c')}else if(b.k==='savate'){const q=Math.floor(t*22)%4;spr('savate'+q,b.x,b.y+(q%2?15:7))}else if(b.k==='ink')spr('encre',b.x,b.y+13);else if(b.k==='plu')spr('plumet',b.x,b.y+9,b.vx>0);else spr('grain',b.x,b.y+5)}
   if(s.ch>.15){const u=Math.min(1,s.ch/CH2),X=s.x+s.dir*(s.kind==='fly'?62:36),Y=s.y-18;if(s.ch<CH1)spr('grain',X,Y+5,false,.6+u*1.2,.6+u*1.2);else spr(s.ch>=CH2?'feu1':'feu0',X-s.dir*6,Y+(s.ch>=CH2?23:15)*.8+Math.sin(t*50),s.dir<0,.8,.8);for(let i=0;i<5;i++){const a=t*7+i*1.257,d=22*(1-((t*2.4+i*.2)%1));pt(X+Math.cos(a)*d,Y+Math.sin(a)*d,2,2,s.ch>=CH1?'#ffd95c':'#fff')}}
-  if(s.mode==='win'&&s.n===6&&ui==='play')for(let i=0;i<44;i++){const a=i*2.4+t*.5,u=mod(t*.45+i*.137,1),q=20+u*190;g8.globalAlpha=1-u;pt(s.x+Math.cos(a)*q,s.y-26+Math.sin(a)*q,i%3?3:5,i%3?3:5,['#ffe27a','#ffb43a','#fff','#ff8aa0'][i%4])}g8.globalAlpha=1;
   for(const b of bits)pt(b.x-b.r/2,b.y-b.r/2,Math.round(b.r*.8),Math.round(b.r*.8),b.c);
   g8.restore();
-  const tw=s.n===6?wait-2.75:wait;if(s.mode==='win'&&tw>.45&&ui==='play'){const u=Math.min(1,(tw-.45)/.16),v=Math.max(0,tw-.75),z=1+u*4.6,g=v*v*70;spr('cligne',W/2,H*.5+66*z*.55+g,false,z*(1+u*.16),z*(1-u*.1));if(s.panier)spr('chapeau',W/2+11*z,H*.5+(66*.55-27)*z+g,false,z*.86,z*.78);if(u>=1)for(let i=0;i<9;i++){const a=i*.7+.3;pt(W/2+Math.cos(a)*(120+i%3*14),H*.42+Math.sin(a)*(96+i%2*16),i%2?4:7,i%2?7:4,'#fff')}}
-  pose();if(s.n===12&&ui==='play'&&s.mode==='play'&&!s.panier){const v=s.e.find(o=>o.k==='voleur'),n=v?.n||0,w=VOL*19+8,X=VW/2-w/2+16,[a,b,c,d]=PIX.r[v?.sonne>0?'volk':'volp0'];x.imageSmoothingEnabled=false;x.drawImage(PX.im.atlas,a,b,c,d,X-44,50,c*.6,d*.6);R(X,62,w,20,INK,7);for(let i=0;i<VOL;i++)R(X+6+i*19,66,15,12,i<n?'#ffd23f':'#4a4860',4)}
-  if(h===4)etiquettes();if(s.mode==='win'&&ui==='play'&&s.n!==6){texte('GAGNÉ !',VW/2,H*.18,44,'#ffe27a');if(wait>.62)texte('POUF !',VW/2,H*.27,30)}
-  if(s.mode==='win'&&ui==='play'&&s.n===6){texte('GAGNÉ !',VW/2,H*.2,50,'#ffe27a');if(tw>.62)texte('POUF !',VW/2,H*.29,30);else{if(wait>.8)texte('Tu as le bandana doré',VW/2,H*.27,24);if(wait>1.6)texte('du capitaine La Buse !',VW/2,H*.32,24)}}
+  if(s.mode==='win'&&s.n!==6&&ui==='play')for(let i=0;i<46;i++){const u=wait*(90+i%5*26)+mod(i*83,H*.7)-H*.75,X=mod(i*61,W)+Math.sin(t*3+i)*7;pt(X,u,4,i%2?6:3,['#ffe27a','#e2374a','#8ad0f8','#7ae08a','#fff'][i%5])}
+  if(s.mode==='win'&&s.n===6&&ui==='play'){const [Z,a,b,c,d]=gros();x.imageSmoothingEnabled=false;x.drawImage(lo,c-a*Z,d-b*Z,lo.width*Z,lo.height*Z);x.imageSmoothingEnabled=true}else pose();if(s.n===12&&ui==='play'&&s.mode==='play'&&!s.panier){const v=s.e.find(o=>o.k==='voleur'),n=v?.n||0,w=VOL*19+8,X=VW/2-w/2+16,[a,b,c,d]=PIX.r[v?.sonne>0?'volk':'volp0'];x.imageSmoothingEnabled=false;x.drawImage(PX.im.atlas,a,b,c,d,X-44,50,c*.6,d*.6);R(X,62,w,20,INK,7);for(let i=0;i<VOL;i++)R(X+6+i*19,66,15,12,i<n?'#ffd23f':'#4a4860',4)}
+  if(h===4)etiquettes();if(s.mode==='win'&&ui==='play'){if(s.n===6)finale(t,H);else texte('GAGNÉ !',VW/2,H*.2,48,'#ffe27a')}
 }
 function pose(){x.imageSmoothingEnabled=false;x.drawImage(lo,0,0,lo.width,lo.height);x.imageSmoothingEnabled=true}
 function pixBoss(o,t){
@@ -937,7 +935,10 @@ function pixEnt(o,t){
   if(o.k==='oeuf'){spr('oeuf'+{plume:1,piment:0,aimant:2}[o.id],X,Y+2,false,1,1+Math.sin(t*5+X)*.02);return spr(o.id,X,Y-50+b)}
   if(o.k==='geant'){const v=o.inv>0?Math.sin(t*60)*4:Math.sin(t*1.4)*2;for(let y=0;y<Y-110;y+=6)pt(X-2+v*y/(Y-110),y,4,6,y%12?'#d8a24a':'#a5702f');return spr('geant'+(o.hp>5?0:o.hp>2?1:2),X+v,Y+2)}
   if(o.k==='sortie'){for(let i=0;i<6;i++){g8.globalAlpha=.2;pt(X-20+i*2,Y-54+i*3,40-i*4,54-i*3,'#fff6c8')}g8.globalAlpha=1;const q=Math.round(Math.sin(t*5)*3);for(let i=0;i<8;i++)pt(X-4+q+i,Y-36+i,2,16-i*2,'#fff');return}
-  if(o.k==='goal'&&s.n===6){for(let i=0;i<10;i++){const a=i*.628+t;pt(X+Math.cos(a)*30,Y-26+Math.sin(a)*30,2,2,i%2?'#ffe884':'#fff')}spr('nid',X,Y+4,false,1,.6);return spr('bandana',X,Y-14+b)}
+  if(o.k==='goal'&&s.n===6){for(let i=0;i<10;i++){const a=i*.628+t;pt(X+Math.cos(a)*30,Y-26+Math.sin(a)*30,2,2,i%2?'#ffe884':'#fff')}if(s.mode!=='win'){spr('oed0',X,Y-9);spr('nid',X,Y+4,false,1,.6);return spr('bandana',X,Y-36+b)}
+    const w=wait,n=INST.filter(a=>w>a).length,k=INST.some(a=>w>a-.25&&w<a+.2)?Math.sin(t*60)*3:0;
+    if(w<4.1)spr('oed'+Math.min(2,n),X+k,Y-9);else{spr('oebas',X,Y-9);if(w<6.7)spr('beb'+(w>4.6&&w<5.2&&Math.floor(t*8)%2?1:t%1.7<.12?2:0),X,Y-13-Math.max(0,Math.sin(Math.min(1,(w-4.1)/.4)*3.14))*20);else if(w<7.3){const u=(w-6.7)/.6;spr('beb1',X+u*42,Y-13-u*35-Math.sin(u*3.14)*34)}}
+    return spr('nid',X,Y+4,false,1,.6)}
   if(o.k==='fr'){spr('letchi',X,Y+1+b);if((t*1.3+o.x0*.01)%1<.12){pt(X-6,Y-22+b,1,5,'#fff');pt(X-8,Y-20+b,5,1,'#fff')}}
   else if(o.k==='crab')spr('crabe'+f2,X,Y+2);
   else if(o.k==='tang')spr('tangue'+f2,X,Y+1,o.d<0);
@@ -952,6 +953,30 @@ function pixEnt(o,t){
   else if(o.k==='stop')spr('arrivee',X+18,Y+1);
   else if(o.k==='goal')spr(s.mode==='win'?'coffreo':'coffre',X,Y+2);
 }
+// la joie : il bat des ailes et sautille
+function fete(t){
+  if(s.mode!=='win'||ui!=='play'||s.kind!=='walk')return pixDodo(t);
+  const y=s.y,g=s.gr,f=s.fly,o=s.n===6&&s.e.find(e=>e.k==='goal');
+  if(o){const u=Math.min(1,wait/.5);s.dir=wait>.45?-1:1;s.x=(s.xw??=s.x)+(o.x+52-s.xw)*u;const h=wait<1.9?Math.abs(Math.sin(wait*8))*16:wait>5.3&&wait<5.75?Math.sin((wait-5.3)/.45*3.14)*30:wait>7.6?Math.abs(Math.sin((wait-7.6)*7))*14:0;s.y=o.y-h;s.gr=h<2;s.fly=true}
+  else{const h=Math.abs(Math.sin(wait*8))*26;s.y-=h;s.gr=h<2;s.fly=true}
+  s.idle=0;s.vx=0;pixDodo(t);s.y=y;s.gr=g;s.fly=f}
+// le vrai trésor : l'œuf tremble, se fend, éclot, et le petit saute sur la tête de Ti Dodo
+const INST=[2.4,3,3.5];
+function joue6(w0){const w=wait,q=a=>w0<a&&w>=a;
+  if(q(.8)){OR=1;save('buse5-or',1);dorer();SND.piece()}
+  for(const a of INST)if(q(a)){beep(1500,500,.05,'square',.07);setTimeout(()=>beep(1200,400,.05,'square',.07),60);vib(20)}
+  if(q(4.1)){SND.bossend();const o=s.e.find(e=>e.k==='goal');burst(o.x,o.y-30,'#fff6d8',14);vib(60)}
+  if(q(4.6)){beep(900,1500,.12,'triangle',.12);setTimeout(()=>beep(900,1700,.18,'triangle',.12),170)}
+  if(q(5.3))beep(300,160,.25,'triangle',.12);if(q(6.7))beep(500,1300,.3,'triangle',.1);
+  if(q(7.3)){SND.win();s.neuve=!BEBE;BEBE=1;save('buse6-bebe',1)}}
+let BEBE=load('buse6-bebe',0);
+function gros(){const o=s.e.find(e=>e.k==='goal'),q=Math.max(0,Math.min(1,(wait-1.9)/1)),u=q*q*(3-2*q),Z=1+u,a=o.x+20-cam,b=o.y-42-camY;return [Z,a,b,a+(VW/2-a)*u,b+(VH*.62-b)*u]}
+function finale(t,H){const w=wait,o=s.e.find(e=>e.k==='goal'),[Z,ca,cb,cc,cd]=gros(),X=v=>cc+(v-cam-ca)*Z,Y=v=>cd+(v-camY-cb)*Z,c=(m,a,b,z,k)=>texte(m,Math.max(60,Math.min(VW-60,X(a))),Y(b),z,k);
+  if(w<2.3){texte('GAGNÉ !',VW/2,H*.2,50,'#ffe27a');if(w>.8)texte('Le bandana doré est à toi !',VW/2,H*.27,21)}
+  else if(w<4.1){for(const a of INST)if(w>a&&w<a+.45)c('CRAC !',o.x-30+a*12,o.y-62-(w-a)*14,26,'#ffe27a');if(w<3)texte('Oh ! Le nid bouge…',VW/2,H*.2,26)}
+  if(w>4.6&&w<6.6)c('Papa ?',o.x-20,o.y-62,26);
+  if(w>5.4&&w<6.6)c('Euh…',o.x+66,o.y-70,26,'#ffe27a');
+  if(w>7.3){c('PAPA !',o.x+4,o.y-88+Math.sin(t*9)*2,28);texte('Le vrai trésor,',VW/2,H*.15,30,'#ffe27a');texte('c’était lui.',VW/2,H*.215,30,'#ffe27a')}}
 function pixDodo(t){
   if(s.inv>0&&s.mode==='play'&&Math.floor(t*14)%2)return;
   const run=s.gr&&!s.moto&&Math.abs(s.vx)>20;let n;
@@ -970,6 +995,7 @@ function pixDodo(t){
   if(s.moto){spr('moto',s.x,s.y+1+(Math.floor(t*20)%2&&s.gr?-1:0));for(let i=0;i<3;i++)pt(s.x-34-i*8,s.y-6-i*2+Math.sin(t*30+i)*2,6-i,6-i,'#ffffffb0')}
   const l=s.dir<0;spr(n,s.x+(l?-6:6),s.y+3-(s.moto?15:0)+(s.mode==='dead'?-40:0),l,1-sq*.5,1+sq*.8,s.mode==='dead');
   if(s.idle>5&&s.gr)for(let i=0;i<1+Math.floor(t*1.5)%3;i++){const X=s.x+20+i*9,Y=s.y-50-i*9,z=4+i;pt(X,Y,z,1,'#fff');pt(X,Y+z,z,1,'#fff');for(let j=1;j<z;j++)pt(X+z-1-j,Y+j,1,1,'#fff')}
+  if(BEBE&&(s.n!==6||s.mode==='win'&&wait>=7.3)&&s.kind==='walk'&&!s.panier&&!(s.casq>0)&&s.mode!=='dead'){const h=run?Math.abs(Math.sin(s.x*.12))*2:0;spr('beb'+(s.mode==='win'||!s.gr?1:t%2.9<.13?2:0),s.x+(l?-9:9),s.y-43-h,l,.8,.8)}
   if(s.panier>0)spr('chapeau',s.x+(l?-11:11),s.y-27+Math.round(Math.sin(t*9)*1),l,.8,.8);
   if(s.casq>0){const Q=Math.round(Math.sin(t*26)*2);spr('marmite0',s.x+(l?-12:12),s.y-14+Q,l,.95,.95,true);for(let i=0;i<4;i++){const u=mod(t*4+i*.25,1);pt(s.x-s.dir*(16+u*24),s.y-10-i*9,5-u*3,2,'#fff')}}
   if(s.boost>0)for(let i=0;i<5;i++){const a=t*9+i*1.257;pt(s.x+s.dir*10+Math.cos(a)*20,s.y-52+Math.sin(a)*6,3,3,i%2?'#ffe27a':'#fff')}
@@ -1125,7 +1151,7 @@ function finish(){
   if(s.n===11){const a=recC.bouchon||{},n=!a.t||s.time<a.t;recC.bouchon={t:n?s.time:a.t,e:[1,a.e?.[1]||!s.pas?1:0,a.e?.[2]||s.fr>=35?1:0]};save('buse6-courses',recC);return show('Tout ça pour ça !',`Un endormi traverse la route. Tout doucement. Ah… il fait demi-tour.  ${recC.bouchon.e.map(v=>v?'★':'☆').join('')}  ${mmss(s.time)}${n?' (record !)':''}, ${s.pas} fois les pattes au chaud.`,'Rejouer')}
   const neuf=!best[s.n]||s.time<best[s.n];if(neuf){best[s.n]=s.time;save('buse5-temps',best)}
   if(s.pc){pieces[s.n]=1;save('buse3-pieces',pieces)}
-  if(s.n===6){const neuve=s.neuve??!OR;OR=1;save('buse5-or',1);dorer();stars[6]=[1,stars[6][1]||s.time<120?1:0,stars[6][2]||!s.hits?1:0];save('buse4-stars',stars);return show(neuve?'Gagné ! Bandana doré':'Gagné ! Tout en haut',`${etoiles(6)}  ${mmss(s.time)}${neuf?' (record !)':''}. `+(neuve?'Tu as fini l’aventure ! Ti Dodo porte le bandana doré dans tous les niveaux.':'L’aventure est finie. Il te reste des étoiles et des nids à trouver.'),'Rejouer')}
+  if(s.n===6){const neuve=s.neuve??!BEBE;OR=1;save('buse5-or',1);dorer();stars[6]=[1,stars[6][1]||s.time<120?1:0,stars[6][2]||!s.hits?1:0];save('buse4-stars',stars);return show(neuve?'Ti Dodo n’est plus tout seul':'Tout en haut !',`${etoiles(6)}  ${mmss(s.time)}${neuf?' (record !)':''}. `+(neuve?'Tu as fini l’aventure ! Le petit voyage maintenant sur sa tête, dans tous les niveaux.':'Le petit adore la vue. Il te reste des étoiles et des nids à trouver.'),'Rejouer')}
   open=Math.max(open,Math.min(6,s.n+2));save('buse3-open',open);
   stars[s.n]=[1,pieces[s.n]?1:0,stars[s.n][2]||!s.hits?1:0];save('buse4-stars',stars);
   const got=total(),b=LEVELS[s.n].boss,fr=`${etoiles(s.n)}  ${mmss(s.time)}${neuf?' (record !)':''}, ${s.fr} letchis. `+(b?`${BOSS[b]} est battu ! `:'');
@@ -1339,14 +1365,14 @@ function frame(now){
     if(s.gr&&air&&s.mode==='play'){const f=Math.min(1,Math.max(0,lastV)/480);sq=-.34*f;if(f>.4&&s.kind==='walk')for(const q of [-1,1])for(let i=0;i<3;i++)bits.push({x:s.x+q*6,y:s.y-2,u:q*(40+i*34),v:-40-i*20,l:.35,r:5,c:'#ffffffb0'})}air=!s.gr;
     if(s.ev.length){s.ev=[];hud()}
     if(s.mode==='sors')sors();
-    if(s.mode!=='play'){const w0=wait;wait+=dt;if(s.mode==='win'&&s.n===6&&w0<=.8&&wait>.8){s.neuve=!OR;OR=1;save('buse5-or',1);dorer();SND.bossend();vib(60)}const tb=s.n===6?3.36:.61;if(s.mode==='win'&&w0<=tb&&wait>tb){beep(170,55,.28,'triangle',.16);shake=8;vib(45)}if(wait>(s.mode==='win'?s.n===6?4.9:1.9:1.2)){wait=0;finish()}}else wait=0;
+    if(s.mode!=='play'){const w0=wait;wait+=dt;if(s.mode==='win'&&s.n===6)joue6(w0);if(wait>(s.mode==='win'?s.n===6?10.4:1.9:1.2)){wait=0;finish()}}else wait=0;
   }
   bits=bits.filter(b=>(b.l-=dt)>0);for(const b of bits){b.x+=b.u*dt;b.y+=b.v*dt;b.v+=800*dt}
   sq*=Math.exp(-dt*13);shake=Math.max(0,shake-dt*26);for(const f of fx){f.y-=(f.z?14:46)*dt;if(f.u)f.x+=s.vx*f.u*dt;f.l-=dt}fx=fx.filter(f=>f.l>0);noir=Math.max(0,noir-dt*3.2);if(ui==='play')titre=Math.max(0,titre-dt);
   draw(now/1000);requestAnimationFrame(frame);
 }
 const press2=k=>{key[k]=false;$(k)?.classList.remove('on')};
-const press=(k,on)=>{if(k==='j'&&on&&!key.j)key.jp=true;if(on&&!key[k]&&'jkz'.includes(k))key[k+'t']=true;key[k]=on;$(k).classList.toggle('on',on)};
+const press=(k,on)=>{if(k==='j'&&on&&!key.j)key.jp=true;if(on&&ui==='play'&&!CO&&s.mode==='win'&&s.n===6&&wait>4.6)wait=Math.max(wait,wait<7.3?7.25:10.3);if(on&&!key[k]&&'jkz'.includes(k))key[k+'t']=true;key[k]=on;$(k).classList.toggle('on',on)};
 for(const k of ['j','k','z']){const b=$(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>press(k,false))}
 {const d=$('dir'),mv=e=>{const q=d.getBoundingClientRect();
   if(d.classList.contains('vol')){const x=e.clientX-q.left-q.width/2,y=e.clientY-q.top-q.height/2,m=Math.max(14,Math.hypot(x,y)*.4);press('l',x<-m);press('r',x>m);press('u',y<-m);press('d',y>m);return} // croix à 8 directions
