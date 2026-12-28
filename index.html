@@ -86,7 +86,8 @@ p{margin:0 0 10px}
 #lv [aria-pressed=true]{background:var(--red);color:#fff;transform:scale(1.16);z-index:2}
 #map b{font:400 20px/1.2 "Lilita One",Impact,sans-serif;display:block}
 #shop div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shop button{background:#f3dfb4;border-radius:14px;padding:8px 4px;line-height:1.25}#shop button:disabled{opacity:.5}
-#hero,#retro{width:100%;margin-top:10px;border-radius:14px;background:#f3dfb4}#hero[aria-pressed=true],#retro[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#retro{width:100%;margin-top:10px;border-radius:14px;background:#f3dfb4}#retro[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}#hero[hidden]{display:none}#hero button{display:flex;align-items:center;gap:8px;min-height:58px;padding:5px 8px;border-radius:14px;background:#f3dfb4;border:3px solid transparent;text-align:left;font-size:14px;line-height:1.15}#hero img{height:42px;width:42px;object-fit:contain;image-rendering:pixelated;flex:none}#hero b{display:block;font:400 17px/1.1 "Lilita One",Impact,sans-serif}#hero [aria-checked=true]{background:#ffd23f;border-color:var(--ink)}#hero button:disabled{opacity:1;color:#6b5a38}#hero button:disabled img{filter:brightness(0);opacity:.55}
 details{margin-top:4px!important}
 #go{width:100%;min-height:58px;border-radius:18px;background:var(--red);color:#fff;font:400 25px "Lilita One",Impact,sans-serif}
 #keys{margin:12px 0 0;font-size:14px}
@@ -105,8 +106,8 @@ details ul{margin:0;padding:0;list-style:none;max-height:26vh;overflow:auto;disp
   <p id="text" aria-live="polite">Six niveaux, quatre boss, des nids secrets et une carte en morceaux.</p>
   <div id="lv" role="group" aria-label="Choisis ton niveau sur la carte de l’île"></div>
   <p id="map"></p>
+  <div id="hero" role="radiogroup" aria-label="Choisis ton héros"></div>
   <button id="go">Jouer</button>
-  <button id="hero" aria-pressed="false" hidden></button>
   <button id="retro" aria-pressed="false"></button>
   <details id="shop"><summary></summary><div></div></details>
   <p id="keys">Au clavier : flèches (bas pour casser sous toi), Espace pour sauter, X pour le bec, C pour cracher (garde appuyé pour la boule de feu).</p>
@@ -293,7 +294,7 @@ function fresh(n,old){
   const q={n,kind:L.kind,W:m.W,t:m.t,e:m.ents,H:m.H,max:HEARTS,moto:false,hits:0,sh:[],x,y,vx:0,vy:0,dir:1,gr:false,coy:0,buf:0,pb:0,kq:false,zh:false,peck:0,cool:0,inv:0,kn:0,hp:HEARTS,fr:0,am:0,ch:0,dbl:0,air:false,shield:false,arena:false,drop:0,idle:0,pc:false,plante:0,res:0,casq:0,boost:0,aim:0,pim:0,sur:0,cx:x,cy:y,time:0,mode:'play',ev:[],soli:!!(SOLI&&HERO),fo:{},po:0};if(SOLI)for(const e of q.e)if(e.k==='soli')e.on=false;
   if(L.vol)q.panier=0;if(L.sv){q.sv=true;q.chaud=L.chaud;q.pas=0}if(L.up)q.up=true;if(L.lune)q.lune=L.lune*T;if(L.sec)q.chrono=L.sec;if(L.name==='Pluie de letchis')q.pluie=22;
   if(old&&(old.cx!==x||old.cy!==y)){ // reprise à la dernière marmite
-    q.cx=q.x=old.cx;q.cy=q.y=old.cy;q.fr=old.fr;q.am=Math.max(6,old.am);q.pc=old.pc;q.inv=1.5;q.hits=old.hits;q.time=old.time;q.max=old.max;q.fo=old.fo;
+    q.cx=q.x=old.cx;q.cy=q.y=old.cy;q.fr=old.fr;q.am=Math.max(6,old.am);q.pc=old.pc;q.inv=1.5;q.hits=old.hits;q.time=old.time;q.max=old.max;q.fo=old.fo;q.soli=old.soli;
     for(const e of q.e)if((m.st?L.up?e.y>q.cy:e.y<q.cy:e.x<q.cx)&&!['cp','lift','bond','veh','dec','voleur','butin'].includes(e.k)&&(e.k!=='pc'||q.pc))e.on=false;
   }
   return q;
@@ -562,7 +563,7 @@ function step(s,i,d){
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let SOLI=load('buse7-soli',0),HERO=load('buse7-hero',0); // solitaire délivré, héros choisi
+let SOLI=load('buse7-soli',0),HERO=load('buse8-hero',0); // solitaire délivré, héros choisi (Ti Dodo au départ)
 let open=load('buse3-open',null),pieces=load('buse3-pieces',null),places=load('buse2-places',[]),bank=load('buse3-bank',0),bag=load('buse3-bag',{}),retro=load('buse3-retro',false);
 if(open===null){const o=load('buse2-open',[1,1,3,5][load('buse-open',1)]);open=o>3?o+1:o}
 if(!pieces){const o=load('buse-pieces',[0,0,0]);pieces=load('buse2-pieces',[o[0],0,o[1],0,o[2]]);pieces.splice(3,0,0)} // parties plus anciennes
@@ -1067,7 +1068,8 @@ function show(t,m,b){ui='menu';$('title').textContent=t;$('text').textContent=m;
   $('keys').hidden=!matchMedia('(hover:hover) and (pointer:fine)').matches;picks();book();$('tip').hidden=true;$('panel').scrollTop=0;for(const k in key)key[k]=false}
 const SHOP=[['coeur','Un cœur en plus',40],['vanille','Bouclier',25],['plume','Double saut 1 min',25],['grains','15 grains',15]];
 function boutik(){$('shop').querySelector('summary').textContent=`Boutik et garage : ${bank} letchis`;$('shop').querySelector('div').innerHTML=SHOP.map(([k,n,p])=>`<button data-b="${k}" ${bag[k]||bank<p?'disabled':''}>${n}<br>${bag[k]?'Dans le sac ✓':p+' letchis'}</button>`).join('')+gar()}
-function modes(){$('hero').hidden=!SOLI||paused;$('hero').textContent=HERO?'Héros : le solitaire, 2 cœurs':'Héros : Ti Dodo, 3 cœurs';$('hero').setAttribute('aria-pressed',!!HERO);$('retro').textContent=retro?'Mode rétro : 1 seul cœur':SOLI?'Mode normal':'Mode normal : 3 cœurs';$('retro').setAttribute('aria-pressed',retro)}
+const icoHs=[];function icoH(k){if(!PX.ok||k&&!PX.im.soli)return '';if(!icoHs[k]){const [a,b,w,h]=k?PIX.rs.repos0:PIX.r.repos0,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(k?PX.im.soli:PX.im.atlas,a,b,w,h,0,0,w,h);icoHs[k]=c.toDataURL()}return icoHs[k]}
+function modes(){const h=paused&&!CO?+!!s.soli:HERO;$('hero').hidden=!PX.ok||!!CO&&paused;$('hero').innerHTML=[['Ti Dodo','3 cœurs',icoH(0)],['Le solitaire',SOLI?'2 cœurs, bec-ressort':'Caché dans la forêt',icoH(1)]].map(([n,p,i],k)=>`<button data-h="${k}" role="radio" aria-checked="${h===k}" ${k&&!SOLI?'disabled':''}><img src="${i}" alt=""><span><b>${n}</b>${p}</span></button>`).join('');$('retro').textContent=retro?'Mode rétro : 1 seul cœur':'Mode normal';$('retro').setAttribute('aria-pressed',retro)}
 const NOEUD=[[55.262,-21.05],[55.238,-21.215],[55.5,-21.12],[55.6,-20.985],[55.42,-20.985],[55.7,-21.235],[55.6,-21.125]];
 const total=()=>pieces.slice(0,6).reduce((a,b)=>a+b,0);
 let nids=load('buse5-nids',[]),dehors=null;const NIDS=LEVELS.slice(0,6).reduce((q,l)=>q+make(l).ents.filter(e=>e.k==='nid').length,0);
@@ -1380,7 +1382,7 @@ function frame(now){
       if(k==='bond'){sq=.4;beep(240,900,.2,'triangle',.1)}if(k==='nidvu'&&!appris.includes('nid')){appris.push('nid');save('buse4-appris',appris);tip('Un nid secret !',s.kind==='walk'?'Mets-toi devant et appuie sur la flèche du bas pour entrer.':'Touche-le pour entrer.',4.5)}
       if(k==='nid'){if(+a===4){const c=s.n+':'+b;if(!nids.includes(c)){nids.push(c);save('buse5-nids',nids)}s.ev=[];for(const k in key)press2(k);bazar();break}entre(+a,b);break}
       if(k==='mmph'){beep(170,120,.3,'triangle',.13);mot(+a,+b-26,'Mmmph !','#fff');shake=2;tip('Ça bouge là-dessous…','Il y a quelqu’un dans la butte. Creuse !',3)}
-      if(k==='delivre'){SOLI=HERO=1;save('buse7-soli',1);save('buse7-hero',1);SND.piece();shake=5;burst(+a,b-16,'#ad7a4b',16);burst(+a,b-16,'#fff',10);mot(+a,b-70,'POP !','#ffe27a');tip('Le solitaire de La Réunion !','« De l’air ! Merci. Maintenant, laisse-moi tranquille. » Tu joues avec lui : flèche du bas, et son bec rebondit comme un ressort.',7)}
+      if(k==='delivre'){SOLI=1;save('buse7-soli',1);SND.piece();shake=5;burst(+a,b-16,'#ad7a4b',16);burst(+a,b-16,'#fff',10);mot(+a,b-70,'POP !','#ffe27a');tip('Le solitaire de La Réunion !','« De l’air ! Merci. Maintenant, laisse-moi tranquille. » Tu finis le niveau avec lui : flèche du bas, son bec rebondit. Ensuite, choisis ton héros au-dessus de « Jouer ».',8)}
       if(k==='rebond'){const n=+e.split(':')[3];beep(170+n*70,520+n*260,.17,'triangle',.12);vib(12);sq=.35;burst(+a,b-2,'#e6cf9a',4);mot(+a,b-34,['','TOC !','TOC TOC !','TOC TOC TOC !'][n],'#ffe27a')}
       if(k==='deterre'){SND.gift();burst(+a,b-6,'#ad7a4b',9)}
       if(k==='seul')mot(s.x,s.y-62,['Enfin tranquille…','Chut.','Seul. Parfait.'][Math.floor(Math.random()*3)],'#fff')
@@ -1415,7 +1417,9 @@ $('go').onclick=()=>{if(!paused&&!load('buse4-vu',false)&&sel===0){save('buse4-v
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){sel=+b.dataset.n;if(sel!==cour()){paused=false;dehors=CO=null;s=fresh(sel>19?0:sel);cam=0;$('go').textContent='Jouer'}picks()}};
 $('next').onclick=suite;
 $('pause').onclick=pause;
-$('hero').onclick=()=>{HERO=HERO?0:1;save('buse7-hero',HERO);s=fresh(sel>19?0:sel);beep(HERO?300:700,HERO?900:400,.14,'triangle',.1);modes()};
+$('hero').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;HERO=+b.dataset.h;save('buse8-hero',HERO);
+  if(paused||s.mode==='dead'){s.soli=!!HERO;s.po=0;s.pique=false;const m=retro?1:HERO?2:HEARTS;if(s.max<=HEARTS){s.max=m;s.hp=Math.min(s.hp,m)}}else s=fresh(sel>19?0:sel); // en pause, on change d'oiseau sans perdre sa place
+  beep(HERO?300:700,HERO?900:400,.14,'triangle',.1);modes()};
 $('retro').onclick=()=>{retro=!retro;save('buse3-retro',retro);modes()};
 $('shop').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.g)return garclic(b.dataset.g);const q=SHOP.find(v=>v[0]===b.dataset.b);bank-=q[2];bag[q[0]]=1;save('buse3-bank',bank);save('buse3-bag',bag);beep(880,1320,.12);boutik()};
 const lab=()=>$('sound').textContent=`Son : ${sound?'oui':'non'}`;$('sound').onclick=()=>{sound=!sound;save('buse-sound',sound);lab();beep(500,700,.1)};lab();
