@@ -1,5 +1,5 @@
 // Réseau d'abord : toujours la version à jour. Copie gardée pour jouer sans internet.
-const C='buse',L=["./", "manifest.json", "icone.png", "i192.png", "i512.png", "pix.js"];
+const C='buse',L=["./", "manifest.json", "icone.png", "pix.js"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(L)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const ici=new URL(e.request.url).origin===location.origin;
