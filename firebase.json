@@ -1,1 +1,1 @@
-{"hosting":{"site":"jeux-pei","public":"site","ignore":["firebase.json","**/.*"],"headers":[{"source":"**","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
+{"hosting":{"site":"jeux-pei","public":"site","ignore":["firebase.json","envoi.sh","**/.*"],"headers":[{"source":"**","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
